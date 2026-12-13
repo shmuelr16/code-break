@@ -1,5 +1,11 @@
 // Small synthesised sounds (Web Audio). No audio files.
 let ctx = null, on = true;
+/** The one audio context of the game, also used by the music. */
+export function audio() {
+  ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
 export const setSound = (value) => { on = value; };
 
 function tone(freq, at, length, type = 'triangle', volume = 0.12, to = freq) {
@@ -29,8 +35,7 @@ const SOUNDS = {
 export function play(name) {
   if (!on) return;
   try {
-    ctx ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') ctx.resume();
+    audio();
     SOUNDS[name]();
   } catch { /* no audio device: play silently */ }
 }

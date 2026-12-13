@@ -17,7 +17,7 @@ const bad = (text) => { failed = true; console.error('FAIL', text); };
 async function play(name, lang, viewport, { party = false, count = 6, scale = 1, seed = 11, keep } = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, locale: 'en-US' });
   await ctx.addInitScript(([lang, party, count, seed, docs]) => {
-    localStorage.setItem('namespace', JSON.stringify({ lang, count, rounds: docs ? 3 : 1, level: 'rockstar', sound: false, mode: party ? 'party' : 'bot', names: lang === 'he' ? ['דנה', 'יואב', 'נועה'] : ['Dana', 'Yoav', 'Noa'] }));
+    localStorage.setItem('namespace', JSON.stringify({ lang, count, rounds: docs ? 3 : 1, level: 'rockstar', sound: false, music: true, mode: party ? 'party' : 'bot', names: lang === 'he' ? ['דנה', 'יואב', 'נועה'] : ['Dana', 'Yoav', 'Noa'] }));
     /* same letters and bot answers on every run */
     let s = seed; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
   }, [lang, party, count, seed, docs]);

@@ -17,6 +17,7 @@ You get one letter and a set of categories: a programming language, a terminal c
 - **Play the bot** (Intern, Senior or 10x dev), or **share the keyboard** with 2 to 6 players.
 - **English and Hebrew**, each with its own categories and word bank, not a translation. The Hebrew version is fully right-to-left.
 - **7,660 built-in answers** check your work and forgive small typos.
+- **Original quiz music** while the clock runs. It speeds up for the last 10 seconds, and has its own off button.
 - **Completely offline.** No account, no analytics, no network requests.
 - **Native apps** for macOS and Windows, without Electron.
 
@@ -87,7 +88,7 @@ The word bank is large but not complete. If it does not know a good answer, pres
 | `Ctrl` + `Enter` or `⌘` + `Enter` | STOP |
 | `Esc` | Pause and resume (the board is hidden while paused) |
 
-In the Mac app: `⌘N` new game, `⌘P` pause, `⌘L` switch language (on the home screen), `⌘U` sound.
+In the Mac app: `⌘N` new game, `⌘P` pause, `⌘L` switch language (on the home screen), `⌘U` sound effects, `⇧⌘U` music.
 
 ## Run it from source
 
@@ -136,6 +137,8 @@ web/                  the whole game, shared by both apps
   js/categories.js    category names, icons and colours
   js/i18n.js          interface texts
   js/app.js           screens and game flow
+  js/music.js         background music, composed for the game and played live
+  js/sound.js         sound effects
 mac/                  Swift + WKWebView shell, build and dmg scripts
 windows/              C# + WebView2 shell, Inno Setup installer
 tools/                tests, local server, screenshots, icons, banner

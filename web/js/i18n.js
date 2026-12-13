@@ -3,7 +3,7 @@ export const STRINGS = {
   en: {
     dir: 'ltr', title: 'Namespace', heroKeys: ['N', 'A', 'M', 'E', 'S', 'P', 'A', 'C', 'E'], heroLabel: 'Namespace',
     tagline: 'Name, place, animal, thing, rebuilt for programmers. One letter, a ticking clock and no autocomplete.',
-    howTo: 'How to play', soundOn: 'Sound is on', soundOff: 'Sound is off', language: 'Language', home: 'Home',
+    howTo: 'How to play', soundOn: 'Sound is on', soundOff: 'Sound is off', musicOn: 'Music is on', musicOff: 'Music is off', language: 'Language', home: 'Home',
     modeBot: 'Play the bot', modeBotHint: 'You against a bot that answers in real time',
     modeParty: 'Share the keyboard', modePartyHint: '2 to 6 players take turns on this computer',
     opponent: 'Opponent', players: 'Players', addPlayer: 'Add player', removePlayer: (n) => `Remove ${n}`, playerName: (i) => `Player ${i}`,
@@ -35,7 +35,7 @@ export const STRINGS = {
   he: {
     dir: 'rtl', title: 'ארץ עיר למתכנתים', heroKeys: ['א', 'ר', 'ץ', '', 'ע', 'י', 'ר'], heroLabel: 'ארץ עיר',
     tagline: 'ארץ עיר, גרסת המתכנתים. אות אחת, שעון שרץ ובלי השלמה אוטומטית.',
-    howTo: 'איך משחקים', soundOn: 'הצליל פועל', soundOff: 'הצליל כבוי', language: 'שפה', home: 'מסך הבית',
+    howTo: 'איך משחקים', soundOn: 'הצליל פועל', soundOff: 'הצליל כבוי', musicOn: 'המוזיקה פועלת', musicOff: 'המוזיקה כבויה', language: 'שפה', home: 'מסך הבית',
     modeBot: 'נגד הבוט', modeBotHint: 'משחק מול בוט שעונה בזמן אמת',
     modeParty: 'כמה שחקנים', modePartyHint: '2 עד 6 שחקנים, בתורות על אותו מחשב',
     opponent: 'היריב', players: 'שחקנים', addPlayer: 'הוספת שחקן', removePlayer: (n) => `הסרת ${n}`, playerName: (i) => `שחקן ${i}`,

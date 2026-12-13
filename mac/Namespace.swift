@@ -90,6 +90,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
     @objc func pauseGame(_ sender: Any?) { send("pause") }
     @objc func switchLanguage(_ sender: Any?) { send("lang") }
     @objc func toggleSound(_ sender: Any?) { send("sound") }
+    @objc func toggleMusic(_ sender: Any?) { send("music") }
     @objc func howToPlay(_ sender: Any?) { send("help") }
 
     /* ---------- links open in the default browser, the game stays inside the app ---------- */
@@ -189,6 +190,9 @@ addMenu("Game") { m in
     m.addItem(.separator())
     m.addItem(withTitle: "Switch Language (English / עברית)", action: #selector(AppDelegate.switchLanguage(_:)), keyEquivalent: "l").target = delegate
     m.addItem(withTitle: "Sound On / Off", action: #selector(AppDelegate.toggleSound(_:)), keyEquivalent: "u").target = delegate
+    let music = m.addItem(withTitle: "Music On / Off", action: #selector(AppDelegate.toggleMusic(_:)), keyEquivalent: "u")
+    music.target = delegate
+    music.keyEquivalentModifierMask = [.command, .shift]
     m.addItem(.separator())
     m.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
 }

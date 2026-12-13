@@ -5,7 +5,8 @@ import he from './words.he.js';
 import { CATS, DEFAULT_DECK } from './categories.js';
 import { STRINGS } from './i18n.js';
 import { icon } from './icons.js';
-import { play, setSound } from './sound.js';
+import { audio, play, setSound } from './sound.js';
+import { hurryMusic, startMusic, stopMusic } from './music.js';
 import { ALPHABET, BOTS, answersFor, botPlan, check, createBank, firstLetter, pickRound, playableLetters, scoreRow, shuffle } from './engine.js';
 
 const REPO = 'https://github.com/shmuelr16/namespace-game';
@@ -18,11 +19,12 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || tes
 let testing = false;
 
 /* ---------- saved settings ---------- */
-const DEFAULTS = { lang: 'en', mode: 'bot', level: 'senior', rounds: 3, seconds: 90, count: 6, sound: true, names: ['', ''], deck: DEFAULT_DECK, stats: { games: 0, best: {} } };
+const DEFAULTS = { lang: 'en', mode: 'bot', level: 'senior', rounds: 3, seconds: 90, count: 6, sound: true, music: true, names: ['', ''], deck: DEFAULT_DECK, stats: { games: 0, best: {} } };
 function load() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('namespace') || '{}'); } catch { /* first run or blocked storage */ }
   const s = { ...structuredClone(DEFAULTS), ...saved };
+  if (saved.music === undefined && saved.sound === false) s.music = false;   // muted before music existed
   if (!STRINGS[s.lang]) s.lang = 'en';
   if (!BOTS[s.level]) s.level = 'senior';
   s.deck = { ...structuredClone(DEFAULT_DECK), ...s.deck };
@@ -41,7 +43,17 @@ const tint = (id) => { const [a, b] = cat(id).colors; return `--a:${a};--b:${b}`
 const big = (letter) => letter.toUpperCase();
 const key = (text, cls = '', attrs = '') => `<span class="key ${cls}" ${attrs}><b>${esc(text)}</b></span>`;
 
+/** Music plays only while the clock of a round runs. */
+function music(run) {
+  if (!run || !S.music) return stopMusic();
+  try {
+    startMusic(audio());
+    if (clock.limit - elapsed() <= WARN) hurryMusic();
+  } catch { /* no audio device */ }
+}
+
 function show(name, html) {
+  if (name !== 'board') music(false);
   screen = name;
   document.body.dataset.screen = name;
   $('#app').innerHTML = html;
@@ -67,6 +79,7 @@ function renderBar() {
         <button data-act="lang" data-v="en" lang="en" aria-pressed="${S.lang === 'en'}">English</button>
         <button data-act="lang" data-v="he" lang="he" aria-pressed="${S.lang === 'he'}">עברית</button></div>`}
       <button class="round-btn" data-act="sound" aria-label="${S.sound ? T.soundOn : T.soundOff}" title="${S.sound ? T.soundOn : T.soundOff}">${icon(S.sound ? 'speaker-high' : 'speaker-slash')}</button>
+      <button class="round-btn ${S.music ? '' : 'off'}" data-act="music" aria-label="${S.music ? T.musicOn : T.musicOff}" title="${S.music ? T.musicOn : T.musicOff}">${icon('music-notes')}</button>
       ${inGame
         ? `<button class="round-btn" data-act="${screen === 'board' ? 'pause' : 'home'}" aria-label="${screen === 'board' ? T.pause : T.quit}" title="${screen === 'board' ? T.pause : T.quit}">${icon(screen === 'board' ? 'pause' : 'house')}</button>`
         : `<button class="pill" data-act="help">${icon('question')}<span>${T.howTo}</span></button>`}
@@ -232,6 +245,7 @@ function board(p) {
   clearInterval(clock?.timer);
   clock = { start: performance.now(), before: 0, limit: G.seconds || Infinity, warned: 0, grace: false, timer: setInterval(tick, 100) };
   tick();
+  music(true);
   $('.card input').focus();
 }
 
@@ -243,6 +257,7 @@ function tick() {
   const hurry = left <= WARN;
   $('.top').classList.toggle('hurry', hurry);
   $('.fuse i').style.transform = `scaleX(${Number.isFinite(left) ? Math.max(0, left / (clock.grace ? GRACE : G.seconds)) : 1})`;
+  if (hurry) hurryMusic();
   if (hurry && shown > 0 && shown !== clock.warned) { clock.warned = shown; play('tick'); }
   if (G.plan) {
     const done = G.plan.filter((a) => a.text && a.at <= t).length, finished = G.plan.every((a) => a.at <= t);
@@ -262,6 +277,7 @@ function pause() {
   if (screen !== 'board') return;
   const paused = clock.start === null;
   if (paused) clock.start = performance.now(); else { clock.before = elapsed(); clock.start = null; }
+  music(paused);
   $('.veil').hidden = paused;
   for (const el of $$('.top, .cards, .finish')) el.inert = !paused;
   if (paused) ($$('.card input').find((i) => !i.value) || $('.card input')).focus(); else $('.veil .spacebar').focus({ focusVisible: false });
@@ -393,6 +409,7 @@ async function copyResult() {
 const ACTIONS = {
   lang: (v) => setLang(v),
   sound: () => { S.sound = !S.sound; setSound(S.sound); save(); play('good'); renderBar(); },
+  music: () => { S.music = !S.music; save(); music(screen === 'board' && clock.start !== null); renderBar(); },
   help: openHelp,
   'close-help': () => $('#help').close(),
   home: () => { clearInterval(clock?.timer); renderHome(); },
@@ -470,7 +487,7 @@ window.namespaceMenu = (action) => {
   if (action === 'lang') setLang(S.lang === 'en' ? 'he' : 'en');
   else if (action === 'new') ACTIONS.home();
   else if (action === 'help') { if (screen === 'board' && clock.start !== null) pause(); openHelp(); }
-  else if (action === 'sound' || action === 'pause') ACTIONS[action]();
+  else if (action === 'sound' || action === 'music' || action === 'pause') ACTIONS[action]();
 };
 
 /** Plays one real round against the bot in each language through the interface. Returns JSON. */
@@ -482,7 +499,7 @@ window.namespaceSelfTest = async () => {
     const fonts = await Promise.all([['900 20px Rubik', 'A'], ['900 20px Rubik', 'א'], ['700 20px "JetBrains Mono"', 'A']].map(([f, text]) => document.fonts.load(f, text)));
     out.fonts = fonts.every((f) => f.length > 0);
     for (const lang of ['en', 'he']) {
-      Object.assign(S, { mode: 'bot', level: 'senior', rounds: 1, seconds: 90, count: 6, sound: false });
+      Object.assign(S, { mode: 'bot', level: 'senior', rounds: 1, seconds: 90, count: 6, sound: false, music: false });
       S.deck[lang] = [...DEFAULT_DECK[lang]];
       setSound(false);
       ACTIONS.home();

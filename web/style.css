@@ -32,6 +32,7 @@ h1, h2, h3 { line-height: 1.1; text-wrap: balance; }
 .tools { display: flex; align-items: center; gap: 8px; }
 .pill, .round-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border-radius: 21px; font-weight: 600; background: var(--ink); color: var(--cream); text-decoration: none; transition: transform .12s, background .12s; }
 .pill { padding: 0 18px; } .round-btn { width: 42px; } .pill .ico, .round-btn .ico { font-size: 20px; }
+.round-btn.off { position: relative; } .round-btn.off .ico { opacity: .55; } .round-btn.off::after { content: ''; position: absolute; width: 26px; height: 3px; border-radius: 2px; background: currentColor; transform: rotate(45deg); }
 .pill:hover, .round-btn:hover { background: var(--ink3); } .pill:active, .round-btn:active { transform: scale(.95); }
 body:not([data-screen="home"]) :is(.pill, .round-btn) { background: var(--ink3); }
 body:not([data-screen="home"]) :is(.pill, .round-btn):hover { background: #523384; }
