@@ -73,9 +73,10 @@ async function hangman(name, lang, viewport, settings = {}, options = {}) {
   for (const l of [good[0], wrong[0], good[1], wrong[1], wrong[2], wrong[3]]) await page.keyboard.press(physical(l, lang));
   if (await page.isVisible('[data-act="clue"]')) await page.click('[data-act="clue"]');
   await shot('play');
-  if (!docs) {
+  if (!docs || options.keep.includes('saved')) {
     for (const l of good) if (!(await page.isDisabled(`.keys [data-v="${l}"]`))) await page.click(`.keys [data-v="${l}"]`);
     await shot('saved');
+    if (docs) return close();
     await page.mouse.click(3, 400);
     await page.keyboard.press('Space');
     if (settings.mode !== 'party') {
@@ -132,13 +133,13 @@ async function namespace(name, lang, viewport, settings = {}, options = {}) {
     }
     if (docs) { await page.evaluate(() => { const now = performance.now.bind(performance); performance.now = () => now() + 40000; }); await page.waitForTimeout(300); }
     if (!p) await shot('board');
-    if (docs) return close();
-    if (!p && !party) { await page.keyboard.press('Escape'); await shot('paused'); await page.keyboard.press('Space'); }
+    if (!p && !party && !docs) { await page.keyboard.press('Escape'); await shot('paused'); await page.keyboard.press('Space'); }
     await page.click('[data-act="stop"]');
   }
   await page.waitForSelector('.sheet');
-  await page.click('.no .judge');
+  if (!docs) await page.click('.no .judge');
   await shot('review');
+  if (docs) return close();
   await page.mouse.click(5, 300);
   await page.keyboard.press('Space');
   await page.waitForSelector('.final');
@@ -150,10 +151,12 @@ try {
   if (docs) {
     await home('en', 'en', DESK, { keep: ['home'] });
     await home('he', 'he', DESK, { keep: ['home'] });
-    await hangman('hangman', 'en', DESK, {}, { seed: 1700000003, keep: ['play'] });
-    await hangman('hangman-he', 'he', DESK, {}, { seed: 1200000007, keep: ['play'] });
-    await memory('memory', 'en', DESK, {}, { seed: 1500000001, keep: ['play'] });
-    await namespace('namespace', 'en', DESK, {}, { seed: 1700000003, keep: ['board'] });
+    for (const [lang, end, seeds] of [['en', '', [1700000003, 1500000001, 1700000003]], ['he', '-he', [1200000007, 1500000001, 1300000011]]]) {
+      await hangman(`hangman${end}`, lang, DESK, {}, { seed: seeds[0], keep: ['play', 'saved'] });
+      await memory(`memory${end}`, lang, DESK, {}, { seed: seeds[1], keep: ['play'] });
+      await memory(`memory-party${end}`, lang, DESK, { mode: 'party', pairs: 15 }, { seed: seeds[1] + 5, keep: ['play'] });
+      await namespace(`namespace${end}`, lang, DESK, {}, { seed: seeds[2], keep: ['board', 'review'] });
+    }
   } else {
     const { page, close } = await open('self-test', 'en', DESK);
     const result = JSON.parse(await page.evaluate(() => window.codeBreakSelfTest()));

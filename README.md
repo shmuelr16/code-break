@@ -27,7 +27,7 @@ Three classic games, remade for programmers on a break. One app for macOS and Wi
 |---|---|
 | ![Home screen with the three games](docs/screen-en-home.png) | ![Hangman](docs/screen-hangman-play.png) |
 | ![Memory](docs/screen-memory-play.png) | ![Namespace](docs/screen-namespace-board.png) |
-| ![Hangman in Hebrew](docs/screen-hangman-he-play.png) | ![Home screen in Hebrew](docs/screen-he-home.png) |
+| ![Hangman in Hebrew](docs/screen-hangman-he-play.png) | ![Namespace in Hebrew](docs/screen-namespace-he-board.png) |
 
 ## Download
 
@@ -58,6 +58,8 @@ Choose a game on the home screen, choose the settings, and press `Space`.
 
 ### Hangman
 
+<p align="center"><img src="docs/screen-hangman-saved.png" alt="A solved word in Hangman: the programmer is saved" width="80%"></p>
+
 Guess one letter at a time, on your keyboard or with the keys on the screen. Every wrong letter adds a part to the drawing. When the drawing is complete, the process hangs and you lose.
 
 - **The clue.** Every word has one. On Easy it is open from the start. On Normal and Hard, opening it costs one mistake.
@@ -74,6 +76,8 @@ The Hebrew keys work even when your keyboard is set to English, and the other wa
 
 ### Memory
 
+<p align="center"><img src="docs/screen-memory-party-play.png" alt="Memory with three players and 15 pairs" width="80%"></p>
+
 Turn over two cards. If they belong together, they stay open and you play again. If not, they turn back.
 
 - **The pairs have a meaning.** A code goes with what it means: `.py` with *Python*, `chmod` with *Change permissions*. The colour shows which deck a card is from.
@@ -82,6 +86,8 @@ Turn over two cards. If they belong together, they stay open and you play again.
 - **The bot** sees only the cards that were turned over on the table. The Intern forgets almost everything. The 10x dev almost never forgets.
 
 ### Namespace
+
+<p align="center"><img src="docs/screen-namespace-review.png" alt="Scoring a round of Namespace against the 10x dev" width="80%"></p>
 
 1. **Choose a setup.** Opponent or players, number of rounds, categories per round, time limit, and which categories are in play.
 2. **Get a letter.** Each round draws a letter, then categories that really have answers for it. You will not be asked for a tech legend with an impossible letter.
