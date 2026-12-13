@@ -221,7 +221,7 @@ function board(p) {
     </section>
     <form class="cards n${G.cats.length}" autocomplete="off">
       ${G.cats.map((id, i) => { const c = cat(id); return `<label class="card" style="${tint(id)};--i:${i}">
-        <span class="card-head"><span class="badge">${icon(c.icon)}</span><span class="name">${c.name}</span>${G.bank.cats[id].judged ? `<em>${T.playersDecide}</em>` : ''}</span>
+        <span class="card-head"><span class="badge">${icon(c.icon)}</span><span class="name">${c.name}${G.bank.cats[id].judged ? `<em>${T.playersDecide}</em>` : ''}</span></span>
         <input data-cat="${id}" maxlength="60" placeholder="${c.id === 'ext' ? '.' : ''}${G.letter}…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" dir="auto">
         <span class="note" aria-live="polite"></span></label>`; }).join('')}
     </form>
