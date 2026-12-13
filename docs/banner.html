@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Namespace banner, 1280x640</title>
+<link rel="stylesheet" href="../web/fonts/fonts.css">
+<link rel="stylesheet" href="../web/style.css">
+<style>
+  body[data-screen="home"] { width: 1280px; height: 640px; min-height: 0; overflow: hidden; position: relative; display: block; background: var(--hot); }
+  .mark { position: absolute; left: 64px; top: 44px; display: flex; align-items: center; gap: 22px; }
+  .mark img { width: 104px; height: 104px; filter: drop-shadow(0 8px 14px rgba(90, 10, 30, .35)); }
+  .mark p { font-size: 31px; font-weight: 800; line-height: 1.16; }
+  .mark p span { font-weight: 500; }
+  .he { position: absolute; right: 64px; top: 56px; display: flex; gap: 6px; font-size: 44px; }
+  .he i { width: 14px; }
+  .name { position: absolute; left: 64px; right: 64px; top: 180px; display: flex; justify-content: space-between; font-size: 82px; }
+  .cards { position: absolute; left: 40px; right: 40px; top: 356px; display: flex; gap: 18px; max-height: none; transform: rotate(-2deg); }
+  .card { flex: 1 1 0; min-width: 0; min-height: 0; height: 186px; padding: 16px; animation: none; box-shadow: 0 16px 30px rgba(90, 10, 30, .38); }
+  .card:nth-child(even) { margin-top: 22px; }
+  .card .name2 { font-weight: 800; font-size: 19px; line-height: 1.12; }
+  .card .badge { width: 50px; height: 50px; font-size: 30px; border-radius: 15px; }
+  .card .card-head { margin: 0; }
+  .card .reply { margin-top: auto; background: #fff; border-radius: 14px; padding: 15px 16px; font: 700 21px/1 var(--mono); white-space: nowrap; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 54px; background: var(--ink); color: var(--cream); display: flex; align-items: center; justify-content: space-between; padding: 0 64px; font-size: 20px; font-weight: 600; }
+</style>
+<body data-screen="home">
+  <div class="mark"><img src="logo.svg" alt=""><p>Name, place, animal, thing.<br><span>Rebuilt for programmers.</span></p></div>
+  <div class="he" dir="rtl"></div>
+  <div class="name"></div>
+  <div class="cards"></div>
+  <div class="foot"><span>Free and open source</span><span>English + עברית</span><span>Works offline</span><span>macOS + Windows</span></div>
+<script type="module">
+  import { CATS } from '../web/js/categories.js';
+  import { icon } from '../web/js/icons.js';
+  const colors = ['#FFE15A', '#6FE9FF', '#A8FF78', '#FFB3E0', '#D3BBFF', '#FFCF8F', '#86FADB', '#FF9E9E', '#B8D4FF'];
+  const keys = (letters) => letters.map((l, i) => (l ? `<span class="key" style="--k:${colors[i % 9]}"><b>${l}</b></span>` : '<i></i>')).join('');
+  document.querySelector('.name').innerHTML = keys([...'NAMESPACE']);
+  document.querySelector('.he').innerHTML = keys(['א', 'ר', 'ץ', '', 'ע', 'י', 'ר']);
+  const sample = { lang: 'Python', cmd: 'ping', badvar: 'plsWork', person: 'Page', commit: 'please work' };
+  document.querySelector('.cards').innerHTML = Object.entries(sample).map(([id, answer]) => {
+    const c = CATS.en.find((x) => x.id === id);
+    return `<div class="card" style="--a:${c.colors[0]};--b:${c.colors[1]}"><div class="card-head"><span class="badge">${icon(c.icon)}</span><span class="name2">${c.name}</span></div><div class="reply">${answer}</div></div>`;
+  }).join('');
+  window.ready = true;
+</script>
+</body>
+</html>
