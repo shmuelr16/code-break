@@ -1,16 +1,16 @@
-// Namespace for Windows: a native window (WinForms + WebView2) around the shared game in web\.
-// No Electron and no network: the folder is mapped to the virtual host https://namespace.example/
+// Code Break for Windows: a native window (WinForms + WebView2) around the shared games in web\.
+// No Electron and no network: the folder is mapped to the virtual host https://codebreak.example/
 // (.example is reserved, so it can never be a real site). A real https origin, unlike file://, lets the
 // page load ES modules and keep its settings.
 //
-//   NAMESPACE_SELFTEST=1        plays a round in each language through the interface, prints one line, exits
-//   NAMESPACE_SHOTS=<folder>    with the self-test: also saves windows-home.png and windows-board.png there
+//   CODEBREAK_SELFTEST=1        plays the three games in both languages, prints one line, exits
+//   CODEBREAK_SHOTS=<folder>    with the self-test: also saves windows-home.png and windows-hangman.png there
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-namespace NamespaceGame;
+namespace CodeBreak;
 
 internal static class Program
 {
@@ -20,7 +20,7 @@ internal static class Program
     [STAThread]
     private static int Main()
     {
-        bool selfTest = Environment.GetEnvironmentVariable("NAMESPACE_SELFTEST") == "1";
+        bool selfTest = Environment.GetEnvironmentVariable("CODEBREAK_SELFTEST") == "1";
         if (selfTest && !Console.IsOutputRedirected) AttachConsole(-1);     // print to the terminal that started us
         ApplicationConfiguration.Initialize();
         using var form = new MainForm(selfTest);
@@ -31,8 +31,8 @@ internal static class Program
 
 internal sealed class MainForm : Form
 {
-    private const string Host = "namespace.example";
-    private const string Origin = "https://namespace.example/";
+    private const string Host = "codebreak.example";
+    private const string Origin = "https://codebreak.example/";
 
     private readonly WebView2 web = new() { Dock = DockStyle.Fill };
     private readonly bool selfTest;
@@ -42,7 +42,7 @@ internal sealed class MainForm : Form
     public MainForm(bool selfTest)
     {
         this.selfTest = selfTest;
-        Text = "Namespace";
+        Text = "Code Break";
         ClientSize = new Size(1240, 880);
         MinimumSize = new Size(440, 600);
         StartPosition = FormStartPosition.CenterScreen;
@@ -63,15 +63,15 @@ internal sealed class MainForm : Form
     {
         try
         {
-            string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NamespaceGame", "WebView2");
+            string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CodeBreak", "WebView2");
             await web.EnsureCoreWebView2Async(await CoreWebView2Environment.CreateAsync(null, data));
         }
         catch (Exception ex)
         {
             if (selfTest) { Finish("selftest: FAIL WebView2: " + ex.Message, 1); return; }
-            MessageBox.Show(this, "Namespace needs the Microsoft Edge WebView2 Runtime.\n" +
+            MessageBox.Show(this, "Code Break needs the Microsoft Edge WebView2 Runtime.\n" +
                 "It is part of Windows 11. On Windows 10, install it from:\nhttps://developer.microsoft.com/microsoft-edge/webview2/\n\n" + ex.Message,
-                "Namespace", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                "Code Break", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
             return;
         }
@@ -108,9 +108,9 @@ internal sealed class MainForm : Form
             if (!e.IsSuccess) { Finish("selftest: FAIL page did not load (" + e.WebErrorStatus + ")", 1); return; }
             for (int i = 0; i < 150; i++)
             {
-                if (await core.ExecuteScriptAsync("window.namespaceReady === true") == "true")
+                if (await core.ExecuteScriptAsync("window.codeBreakReady === true") == "true")
                 {
-                    await core.ExecuteScriptAsync("window.namespaceSelfTest().then(function (r) { window.chrome.webview.postMessage(r); })");
+                    await core.ExecuteScriptAsync("window.codeBreakSelfTest().then(function (r) { window.chrome.webview.postMessage(r); })");
                     return;
                 }
                 await Task.Delay(100);
@@ -132,12 +132,12 @@ internal sealed class MainForm : Form
     {
         using var doc = JsonDocument.Parse(text);
         bool ok = doc.RootElement.GetProperty("ok").GetBoolean();
-        if (Environment.GetEnvironmentVariable("NAMESPACE_SHOTS") is { Length: > 0 } folder)
+        if (Environment.GetEnvironmentVariable("CODEBREAK_SHOTS") is { Length: > 0 } folder)
         {
             await ShootAsync(Path.Combine(folder, "windows-home.png"));
-            await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('[data-act=start]').click()");
-            for (int i = 0; i < 200 && await web.CoreWebView2.ExecuteScriptAsync("document.body.dataset.screen === 'board'") != "true"; i++) await Task.Delay(100);
-            await ShootAsync(Path.Combine(folder, "windows-board.png"));
+            await web.CoreWebView2.ExecuteScriptAsync("document.querySelector('[data-act=open][data-v=hangman]').click(); document.querySelector('[data-act=start]').click()");
+            for (int i = 0; i < 200 && await web.CoreWebView2.ExecuteScriptAsync("document.body.dataset.screen === 'hang'") != "true"; i++) await Task.Delay(100);
+            await ShootAsync(Path.Combine(folder, "windows-hangman.png"));
         }
         Finish((ok ? "selftest: OK " : "selftest: FAIL ") + text, ok ? 0 : 1);
     }

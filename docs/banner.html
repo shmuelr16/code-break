@@ -1,47 +1,38 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Namespace banner, 1280x640</title>
+<title>Code Break banner, 1280x640</title>
 <link rel="stylesheet" href="../web/fonts/fonts.css">
 <link rel="stylesheet" href="../web/style.css">
 <style>
-  body[data-screen="home"] { width: 1280px; height: 640px; min-height: 0; overflow: hidden; position: relative; display: block; background: var(--hot); }
-  .mark { position: absolute; left: 64px; top: 44px; display: flex; align-items: center; gap: 22px; }
-  .mark img { width: 104px; height: 104px; filter: drop-shadow(0 8px 14px rgba(90, 10, 30, .35)); }
-  .mark p { font-size: 31px; font-weight: 800; line-height: 1.16; }
-  .mark p span { font-weight: 500; }
-  .hebrew { position: absolute; right: 64px; top: 30px; text-align: center; }
-  .he { display: flex; gap: 6px; font-size: 45px; }
-  .hebrew p { font-size: 56px; font-weight: 900; line-height: 1; margin-top: 12px; }
-  .he i { width: 14px; }
-  .name { position: absolute; left: 64px; right: 64px; top: 190px; display: flex; justify-content: space-between; font-size: 80px; }
-  .cards { position: absolute; left: 40px; right: 40px; top: 356px; display: flex; gap: 18px; max-height: none; transform: rotate(-2deg); }
-  .card { flex: 1 1 0; min-width: 0; min-height: 0; height: 186px; padding: 16px; animation: none; box-shadow: 0 16px 30px rgba(90, 10, 30, .38); }
-  .card:nth-child(even) { margin-top: 22px; }
-  .card .name2 { font-weight: 800; font-size: 19px; line-height: 1.12; }
-  .card .badge { width: 50px; height: 50px; font-size: 30px; border-radius: 15px; }
-  .card .card-head { margin: 0; }
-  .card .reply { margin-top: auto; background: #fff; border-radius: 14px; padding: 15px 16px; font: 700 21px/1 var(--mono); white-space: nowrap; }
-  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 54px; background: var(--ink); color: var(--cream); display: flex; align-items: center; justify-content: space-between; padding: 0 64px; font-size: 20px; font-weight: 600; }
+  body.warm { width: 1280px; height: 640px; min-height: 0; overflow: hidden; position: relative; display: block; background: var(--hot); }
+  .mark { position: absolute; left: 56px; top: 34px; display: flex; align-items: center; gap: 20px; }
+  .mark img { width: 92px; height: 92px; filter: drop-shadow(0 8px 14px rgba(90, 10, 30, .35)); }
+  .mark p { font-size: 31px; font-weight: 800; line-height: 1.12; }
+  .hebrew { position: absolute; right: 56px; top: 30px; text-align: center; }
+  .he { display: flex; justify-content: center; gap: 5px; font-size: 36px; } .he i { width: 12px; }
+  .hebrew p { font-size: 32px; font-weight: 900; line-height: 1; margin-top: 11px; }
+  .name { position: absolute; left: 56px; right: 56px; top: 150px; display: flex; justify-content: space-between; font-size: 76px; } .name i { width: 26px; }
+  .games { position: absolute; left: 56px; right: 56px; top: 296px; height: 276px; display: grid; gap: 22px; max-height: none; }
+  .game { height: 276px; border-radius: 26px; } .game .art { min-height: 0; padding: 12px 12px 0; overflow: hidden; } .game .drawing { height: 186px; }
+  .game .about { min-height: 0; padding: 12px 20px 15px; flex-direction: row; justify-content: space-between; align-items: baseline; } .game .about > b { font-size: 27px; }
+  .art-cards { width: 244px; gap: 9px; padding-bottom: 12px; } .art-cards i { aspect-ratio: 1 / .98; border-radius: 13px; } .art-cards .ico { font-size: 36px; } .art-letter { padding-bottom: 12px; } .art-letter .key { font-size: 78px; } .art-letter div { gap: 8px; } .art-letter p { padding: 6px; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 50px; background: var(--ink); color: var(--cream); display: flex; align-items: center; justify-content: space-between; padding: 0 56px; font-size: 19px; font-weight: 600; }
 </style>
-<body data-screen="home">
-  <div class="mark"><img src="logo.svg" alt=""><p>Name, place, animal, thing.<br><span>Rebuilt for programmers.</span></p></div>
-  <div class="hebrew" dir="rtl" lang="he"><div class="he"></div><p>למתכנתים</p></div>
+<body class="warm">
+  <div class="mark"><img src="logo.svg" alt=""><p>Three games<br>for programmers</p></div>
+  <div class="hebrew" dir="rtl" lang="he"><div class="he"></div><p>שלושה משחקים למתכנתים</p></div>
   <div class="name"></div>
-  <div class="cards"></div>
+  <div class="games"></div>
   <div class="foot"><span>Free and open source</span><span>English + עברית</span><span>Works offline</span><span>macOS + Windows</span></div>
 <script type="module">
-  import { CATS } from '../web/js/categories.js';
-  import { icon } from '../web/js/icons.js';
-  const colors = ['#FFE15A', '#6FE9FF', '#A8FF78', '#FFB3E0', '#D3BBFF', '#FFCF8F', '#86FADB', '#FF9E9E', '#B8D4FF'];
-  const keys = (letters) => letters.map((l, i) => (l ? `<span class="key" style="--k:${colors[i % 9]}"><b>${l}</b></span>` : '<i></i>')).join('');
-  document.querySelector('.name').innerHTML = keys([...'NAMESPACE']);
-  document.querySelector('.he').innerHTML = keys(['א', 'ר', 'ץ', '', 'ע', 'י', 'ר']);
-  const sample = { lang: 'Python', cmd: 'ping', badvar: 'plsWork', person: 'Page', commit: 'please work' };
-  document.querySelector('.cards').innerHTML = Object.entries(sample).map(([id, answer]) => {
-    const c = CATS.en.find((x) => x.id === id);
-    return `<div class="card" style="--a:${c.colors[0]};--b:${c.colors[1]}"><div class="card-head"><span class="badge">${icon(c.icon)}</span><span class="name2">${c.name}</span></div><div class="reply">${answer}</div></div>`;
-  }).join('');
+  import { STRINGS } from '../web/js/i18n.js';
+  import { ART, LOOKS } from '../web/js/art.js';
+  const colors = ['#FFE15A', '#6FE9FF', '#A8FF78', '#FFB3E0', '#FFCF8F', '#86FADB', '#FF9E9E', '#B8D4FF', '#D3BBFF'];
+  const keys = (letters) => { let n = 0; return letters.map((l) => (l ? `<span class="key" style="--k:${colors[n++ % 9]}"><b>${l}</b></span>` : '<i></i>')).join(''); };
+  document.querySelector('.name').innerHTML = keys(STRINGS.en.heroKeys);
+  document.querySelector('.he').innerHTML = keys(STRINGS.he.heroKeys);
+  document.querySelector('.games').innerHTML = Object.keys(LOOKS).map((id) => `<div class="game" style="--a:${LOOKS[id][0]};--b:${LOOKS[id][1]}"><span class="art">${ART[id]('A')}</span><span class="about"><b>${STRINGS.en.games[id].name}</b><b lang="he">${STRINGS.he.games[id].name}</b></span></div>`).join('');
   window.ready = true;
 </script>
 </body>

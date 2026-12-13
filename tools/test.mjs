@@ -1,14 +1,22 @@
-// Rules + word-bank checks. Usage: npm test
+// Rules and word lists of the three games. Usage: npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import en from '../web/js/words.en.js';
-import he from '../web/js/words.he.js';
-import { CATS, DEFAULT_DECK } from '../web/js/categories.js';
+import en from '../web/js/namespace/words.en.js';
+import he from '../web/js/namespace/words.he.js';
+import { CATS, DEFAULT_DECK } from '../web/js/namespace/categories.js';
 import { STRINGS } from '../web/js/i18n.js';
-import { ALPHABET, BOTS, answersFor, botPlan, check, createBank, distance, firstLetter, normalize, pickRound, playable, playableLetters, scoreRow } from '../web/js/engine.js';
+import { ALPHABET, BOTS, answersFor, botPlan, check, createBank, distance, firstLetter, normalize, pickRound, playable, playableLetters, scoreRow } from '../web/js/namespace/engine.js';
+import hangEn from '../web/js/hangman/words.en.js';
+import hangHe from '../web/js/hangman/words.he.js';
+import { LETTERS, LIVES, PARTS, ROWS, isSolved, letterOf, letterOfKey, lettersIn, parseWords, partsShown, secretProblem } from '../web/js/hangman/rules.js';
+import { DECKS, DEFAULT_DECKS } from '../web/js/memory/pairs.js';
+import { createMind, dealCards, pairsOf, pickPairs } from '../web/js/memory/rules.js';
 
 const banks = { en: createBank('en', en), he: createBank('he', he) };
 const source = { en, he };
+
+/** All the keys of the texts, nested ones too. Lists count by length. */
+const shape = (o, path = '') => Object.entries(o).flatMap(([k, v]) => (Array.isArray(v) ? [k === 'heroKeys' ? k : `${path}${k}[${v.length}]`] : v && typeof v === 'object' ? shape(v, `${path}${k}.`) : [`${path}${k}:${typeof v}`])).sort();
 
 test('normalize', () => {
   assert.equal(normalize('Node.js', 'en'), 'nodejs');
@@ -59,7 +67,7 @@ for (const lang of ['en', 'he']) {
   test(`${lang}: categories, texts and bank match`, () => {
     assert.deepEqual(Object.keys(bank.cats).sort(), CATS[lang].map((c) => c.id).sort());
     for (const c of CATS[lang]) assert.ok(c.name && c.icon && c.colors.length === 2, c.id);
-    assert.deepEqual(Object.keys(STRINGS[lang]).sort(), Object.keys(STRINGS.en).sort());
+    assert.deepEqual(shape(STRINGS[lang]), shape(STRINGS.en));
     for (const id of DEFAULT_DECK[lang]) assert.ok(bank.cats[id], id);
   });
 
@@ -129,4 +137,87 @@ test('coverage table', () => {
     for (const c of Object.values(bank.cats)) console.log('  ' + c.id.padEnd(9) + String(c.entries.length).padStart(4) + '  thin: ' +
       (ALPHABET[lang].filter((l) => answersFor(bank, c.id, l).length < 3).join(' ') || '-'));
   }
+});
+
+/* ---------- hangman ---------- */
+for (const [lang, text] of [['en', hangEn], ['he', hangHe]]) {
+  test(`${lang}: hangman words can be guessed and their clues do not give them away`, () => {
+    const list = parseWords(text), seen = new Set();
+    assert.ok(list.length >= 100, `${list.length} words`);
+    for (const { word, clue } of list) {
+      assert.equal(secretProblem(word, lang), '', word);
+      assert.ok([...word].every((c) => c === ' ' || letterOf(c, lang)), word);
+      assert.ok(clue.length > 5 && !clue.toLowerCase().includes(word), `${word}: ${clue}`);
+      assert.ok(!seen.has(word), `twice: ${word}`);
+      seen.add(word);
+    }
+  });
+  test(`${lang}: the on-screen keyboard has every letter once`, () => assert.deepEqual(ROWS[lang].flat().sort(), [...LETTERS[lang]].sort()));
+}
+
+test('hangman letters', () => {
+  assert.equal(letterOf('ם', 'he'), 'מ');
+  assert.equal(letterOf('-', 'en'), '');
+  assert.equal(letterOfKey('a', 'KeyA', 'en'), 'A');
+  assert.equal(letterOfKey('ש', 'KeyA', 'en'), 'A', 'Hebrew keyboard, English game');
+  assert.equal(letterOfKey('a', 'KeyA', 'he'), 'ש', 'English keyboard, Hebrew game');
+  assert.equal(letterOfKey('o', 'KeyO', 'he'), 'מ');
+  assert.equal(letterOfKey('1', 'Digit1', 'en'), '');
+  assert.equal(letterOfKey('Enter', 'Enter', 'he'), '');
+  assert.equal(isSolved('pull request', new Set(['P', 'U', 'L']), 'en'), false);
+  assert.equal(isSolved('pull request', new Set('PULREQST'), 'en'), true);
+  assert.equal(isSolved('מתכנתים', new Set(['מ', 'ת', 'כ', 'נ', 'י']), 'he'), true);
+});
+
+test('hangman drawing ends exactly with the last mistake', () => {
+  for (const [level, lives] of Object.entries(LIVES)) {
+    assert.equal(partsShown(level, lives).length, PARTS.length);
+    assert.equal(partsShown(level, 0).length, PARTS.length - lives);
+  }
+});
+
+test('hangman secret words', () => {
+  assert.equal(secretProblem('ab', 'en'), 'length');
+  assert.equal(secretProblem('aaaa', 'en'), 'length');
+  assert.equal(secretProblem('שלום', 'en'), 'language');
+  assert.equal(secretProblem('hello', 'he'), 'language');
+  assert.equal(secretProblem('Node 20', 'en'), '');
+});
+
+/* ---------- memory ---------- */
+for (const lang of ['en', 'he']) {
+  test(`${lang}: memory decks`, () => {
+    for (const d of DECKS) {
+      const pairs = pairsOf(d, lang), all = pairs.flatMap((p) => (p.icon ? [p.a] : [p.a, p.b]));
+      assert.ok(d[lang] && pairs.length >= 6, d.id);
+      assert.equal(new Set(all).size, all.length, `${d.id} has a text twice`);
+    }
+    assert.ok(pickPairs(DECKS.filter((d) => DEFAULT_DECKS.includes(d.id)), lang, 15).length === 15);
+  });
+  test(`${lang}: a board never shows the same text on two pairs`, () => {
+    for (let i = 0; i < 300; i++) {
+      const pairs = pickPairs(DECKS, lang, 15), texts = pairs.flatMap((p) => (p.icon ? [p.a] : [p.a, p.b]));
+      assert.equal(pairs.length, 15);
+      assert.equal(new Set(texts).size, texts.length);
+      assert.equal(dealCards(pairs).length, 30);
+    }
+  });
+}
+
+test('memory bot: only legal cards, always finishes, and better bots need fewer turns', () => {
+  const turns = { intern: 0, senior: 0, rockstar: 0 };
+  for (const level of Object.keys(turns)) for (let game = 0; game < 150; game++) {
+    const cards = dealCards(pickPairs(DECKS, 'en', 10)), mind = createMind(level), closed = new Set(cards.keys());
+    while (closed.size) {
+      assert.ok(++turns[level] < 60000, 'never ends');
+      const a = mind.choose([...closed], cards);
+      assert.ok(closed.has(a));
+      mind.see(a, cards[a]);
+      const b = mind.choose([...closed], cards, a);
+      assert.ok(closed.has(b) && a !== b);
+      mind.see(b, cards[b]);
+      if (cards[a].pair === cards[b].pair) { closed.delete(a); closed.delete(b); }
+    }
+  }
+  assert.ok(turns.rockstar < turns.senior && turns.senior < turns.intern, JSON.stringify(turns));
 });

@@ -6,13 +6,13 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>Namespace</AssemblyName>
-    <RootNamespace>NamespaceGame</RootNamespace>
+    <AssemblyName>CodeBreak</AssemblyName>
+    <RootNamespace>CodeBreak</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Product>Namespace</Product>
-    <AssemblyTitle>Namespace</AssemblyTitle>
-    <Version>1.0.0</Version>
+    <Product>Code Break</Product>
+    <AssemblyTitle>Code Break</AssemblyTitle>
+    <Version>2.0.0</Version>
     <!-- one self-contained exe: no .NET install needed on the player's PC -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
@@ -27,7 +27,7 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
   </ItemGroup>
 
-  <!-- the shared game: copied next to the exe as web\ (same files as the Mac app) -->
+  <!-- the shared games: copied next to the exe as web\ (same files as the Mac app) -->
   <ItemGroup>
     <Content Include="..\..\web\**\*" Exclude="..\..\web\**\.DS_Store">
       <Link>web\%(RecursiveDir)%(Filename)%(Extension)</Link>

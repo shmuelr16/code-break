@@ -1,26 +1,26 @@
 ; Inno Setup script: per-user installer (no admin rights) with a Start menu shortcut.
 ; Built by .github/workflows/build.yml:  iscc /DSourceDir=<publish folder> /DOutDir=<folder> windows\installer.iss
 #ifndef SourceDir
-  #define SourceDir "..\out\Namespace"
+  #define SourceDir "..\out\CodeBreak"
 #endif
 #ifndef OutDir
   #define OutDir "..\out"
 #endif
 
 [Setup]
-AppId={{B7A1F0D2-4C53-4E0E-9C1B-2F6D8E5A7713}
-AppName=Namespace
-AppVersion=1.0.0
+AppId={{5E0C2B94-71AD-4F3B-8D26-C9A4E17F3B60}
+AppName=Code Break
+AppVersion=2.0.0
 AppPublisher=shmuelr16
-AppPublisherURL=https://github.com/shmuelr16/namespace-game
-DefaultDirName={localappdata}\Programs\Namespace
+AppPublisherURL=https://github.com/shmuelr16/code-break
+DefaultDirName={localappdata}\Programs\Code Break
 DisableProgramGroupPage=yes
 DisableDirPage=yes
 PrivilegesRequired=lowest
 OutputDir={#OutDir}
-OutputBaseFilename=Namespace-Setup
-SetupIconFile=Namespace\app.ico
-UninstallDisplayIcon={app}\Namespace.exe
+OutputBaseFilename=CodeBreak-Setup
+SetupIconFile=CodeBreak\app.ico
+UninstallDisplayIcon={app}\CodeBreak.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -34,8 +34,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
-Name: "{autoprograms}\Namespace"; Filename: "{app}\Namespace.exe"
-Name: "{autodesktop}\Namespace"; Filename: "{app}\Namespace.exe"; Tasks: desktopicon
+Name: "{autoprograms}\Code Break"; Filename: "{app}\CodeBreak.exe"
+Name: "{autodesktop}\Code Break"; Filename: "{app}\CodeBreak.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Namespace.exe"; Description: "{cm:LaunchProgram,Namespace}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\CodeBreak.exe"; Description: "{cm:LaunchProgram,Code Break}"; Flags: nowait postinstall skipifsilent

@@ -1,6 +1,6 @@
-// Original background music for the board, composed for this game and synthesised live (Web Audio, no files).
+// Original background music, composed for these games and synthesised live (Web Audio, no files).
 // Eight bars in G minor: marimba tune, plucked bass, off-beat chords and light drums.
-// In the last seconds it plays faster and two semitones higher.
+// When time or lives run out it plays faster and two semitones higher.
 const BARS = [   // root (bass), chord, tune as [sixteenth, midi note]
   [43, [62, 65, 70], [[0, 74], [3, 77], [6, 79], [10, 74], [12, 70]]],
   [43, [62, 65, 70], [[2, 72], [4, 74], [7, 70], [10, 67]]],
@@ -93,7 +93,11 @@ function fill() {   // keep a fraction of a second scheduled ahead
   }
 }
 
-export function hurryMusic() { if (track) track.fast = true; }
+/** Changes the speed of music that is already playing. False if nothing plays. */
+export function tempo(fast) {
+  if (track) track.fast = fast;
+  return !!track;
+}
 
 export function stopMusic() {
   if (!track) return;

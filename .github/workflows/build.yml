@@ -1,6 +1,6 @@
 # Tests the rules, then builds and self-tests the Mac and Windows apps on real machines.
 #   push to main (web/, mac/, windows/)  -> build + self-test, files kept as workflow artifacts
-#   tag v*  (for example v1.0.0)         -> the same, then a GitHub Release with the three downloads
+#   tag v*  (for example v2.0.0)         -> the same, then a GitHub Release with the three downloads
 name: Build apps
 
 on:
@@ -37,22 +37,22 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Publish (self-contained, single exe + web folder)
-        run: dotnet publish windows/Namespace/Namespace.csproj -c Release -o out/Namespace
+        run: dotnet publish windows/CodeBreak/CodeBreak.csproj -c Release -o out/CodeBreak
 
       - name: Self-test
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force out/shots | Out-Null
-          $env:NAMESPACE_SELFTEST = "1"
-          $env:NAMESPACE_SHOTS = "$PWD\out\shots"
-          $p = Start-Process -FilePath "out/Namespace/Namespace.exe" -RedirectStandardOutput selftest-windows.txt -RedirectStandardError selftest-err.txt -PassThru
+          $env:CODEBREAK_SELFTEST = "1"
+          $env:CODEBREAK_SHOTS = "$PWD\out\shots"
+          $p = Start-Process -FilePath "out/CodeBreak/CodeBreak.exe" -RedirectStandardOutput selftest-windows.txt -RedirectStandardError selftest-err.txt -PassThru
           if (-not $p.WaitForExit(180000)) { $p.Kill(); Write-Error "self-test hung" }
           Get-Content selftest-windows.txt, selftest-err.txt -ErrorAction SilentlyContinue
           if (-not (Select-String -Path selftest-windows.txt -Pattern "^selftest: OK" -Quiet)) { Write-Error "self-test failed"; exit 1 }
 
       - name: Portable zip
         shell: pwsh
-        run: Compress-Archive -Path out/Namespace -DestinationPath out/Namespace-windows-x64.zip
+        run: Compress-Archive -Path out/CodeBreak -DestinationPath out/CodeBreak-windows-x64.zip
 
       - name: Installer (Inno Setup)
         shell: pwsh
@@ -60,15 +60,15 @@ jobs:
           if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
           $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
           if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
-          & $iscc "/DSourceDir=$PWD\out\Namespace" "/DOutDir=$PWD\out" windows\installer.iss
+          & $iscc "/DSourceDir=$PWD\out\CodeBreak" "/DOutDir=$PWD\out" windows\installer.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Namespace-windows
+          name: CodeBreak-windows
           path: |
-            out/Namespace-windows-x64.zip
-            out/Namespace-Setup.exe
+            out/CodeBreak-windows-x64.zip
+            out/CodeBreak-Setup.exe
             out/shots/*.png
             selftest-windows.txt
           if-no-files-found: error
@@ -85,7 +85,7 @@ jobs:
 
       - name: Self-test
         run: |
-          NAMESPACE_SELFTEST=1 build/Namespace.app/Contents/MacOS/Namespace | tee selftest-mac.txt
+          CODEBREAK_SELFTEST=1 "build/Code Break.app/Contents/MacOS/CodeBreak" | tee selftest-mac.txt
           grep -q "^selftest: OK" selftest-mac.txt
 
       - name: Disk image
@@ -93,9 +93,9 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Namespace-mac
+          name: CodeBreak-mac
           path: |
-            build/Namespace-mac.dmg
+            build/CodeBreak-mac.dmg
             selftest-mac.txt
           if-no-files-found: error
 
@@ -119,7 +119,7 @@ jobs:
         run: |
           find dist -type f
           gh release create "$GITHUB_REF_NAME" \
-            "$(find dist -name Namespace-mac.dmg)" \
-            "$(find dist -name Namespace-Setup.exe)" \
-            "$(find dist -name Namespace-windows-x64.zip)" \
-            --title "Namespace ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md --verify-tag
+            "$(find dist -name CodeBreak-mac.dmg)" \
+            "$(find dist -name CodeBreak-Setup.exe)" \
+            "$(find dist -name CodeBreak-windows-x64.zip)" \
+            --title "Code Break ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md --verify-tag

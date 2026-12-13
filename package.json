@@ -1,10 +1,10 @@
 {
-  "name": "namespace-game",
-  "version": "1.0.0",
+  "name": "code-break",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Dev tools only. The game itself (web/) has no dependencies and no build step.",
+  "description": "Dev tools only. The games themselves (web/) have no dependencies and no build step.",
   "scripts": {
     "serve": "node tools/serve.mjs",
     "test": "node --test --test-reporter=spec tools/test.mjs",

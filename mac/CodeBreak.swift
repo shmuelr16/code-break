@@ -1,14 +1,14 @@
-// Namespace for macOS: a native window around the shared game (web/ copied into Resources/web).
+// Code Break for macOS: a native window around the shared games (web/ copied into Resources/web).
 // No Electron and no network: the files are served to a WKWebView through the private scheme
-// namespace://app/..., which (unlike file://) lets the page load ES modules and keep its settings.
+// codebreak://app/..., which (unlike file://) lets the page load ES modules and keep its settings.
 //
-//   NAMESPACE_SELFTEST=1        plays a round in each language through the interface, prints one line, exits
-//   NAMESPACE_SHOTS=<folder>    with the self-test: also saves mac-home.png and mac-board.png there
+//   CODEBREAK_SELFTEST=1        plays the three games in both languages, prints one line, exits
+//   CODEBREAK_SHOTS=<folder>    with the self-test: also saves mac-home.png and mac-hangman.png there
 import Cocoa
 import WebKit
 
-let scheme = "namespace"
-let origin = "namespace://app/"
+let scheme = "codebreak"
+let origin = "codebreak://app/"
 
 /// Serves Resources/web.
 final class Files: NSObject, WKURLSchemeHandler {
@@ -51,7 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
     var files: Files!
     var titleWatch: NSKeyValueObservation?
     let env = ProcessInfo.processInfo.environment
-    var selfTest: Bool { env["NAMESPACE_SELFTEST"] == "1" }
+    var selfTest: Bool { env["CODEBREAK_SELFTEST"] == "1" }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         files = Files(root: Bundle.main.resourceURL!.appendingPathComponent("web", isDirectory: true))
@@ -65,18 +65,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1240, height: 880),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable],
                           backing: .buffered, defer: false)
-        window.title = "Namespace"
+        window.title = "Code Break"
         window.minSize = NSSize(width: 420, height: 560)
         window.backgroundColor = NSColor(red: 1, green: 0.5, blue: 0.184, alpha: 1)
         window.contentView = web
         window.collectionBehavior.insert(.fullScreenPrimary)
-        if !selfTest { window.setFrameAutosaveName("NamespaceMainWindow") }
-        if selfTest || !window.setFrameUsingName("NamespaceMainWindow") { window.center() }
+        if !selfTest { window.setFrameAutosaveName("CodeBreakMainWindow") }
+        if selfTest || !window.setFrameUsingName("CodeBreakMainWindow") { window.center() }
         titleWatch = web.observe(\.title) { [weak self] web, _ in if let t = web.title, !t.isEmpty { self?.window.title = t } }
         window.makeKeyAndOrderFront(nil)
         window.makeFirstResponder(web)
         web.load(URLRequest(url: URL(string: origin + "index.html")!))
-        if env["NAMESPACE_SHOTS"] != nil { NSApp.activate(ignoringOtherApps: true) }   // macOS stops drawing hidden windows
+        if env["CODEBREAK_SHOTS"] != nil { NSApp.activate(ignoringOtherApps: true) }   // macOS stops drawing hidden windows
         if selfTest {   // never hang
             DispatchQueue.main.asyncAfter(deadline: .now() + 90) { self.finish("selftest: FAIL timeout", 1) }
         } else {
@@ -85,8 +85,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
     }
 
     /* ---------- menu commands ---------- */
-    func send(_ action: String) { web.evaluateJavaScript("window.namespaceMenu && window.namespaceMenu('\(action)')", completionHandler: nil) }
-    @objc func newGame(_ sender: Any?) { send("new") }
+    func send(_ action: String) { web.evaluateJavaScript("window.codeBreakMenu && window.codeBreakMenu('\(action)')", completionHandler: nil) }
+    @objc func allGames(_ sender: Any?) { send("home") }
     @objc func pauseGame(_ sender: Any?) { send("pause") }
     @objc func switchLanguage(_ sender: Any?) { send("lang") }
     @objc func toggleSound(_ sender: Any?) { send("sound") }
@@ -110,7 +110,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { if selfTest { waitForPage(0) } }
 
     func waitForPage(_ tries: Int) {
-        web.evaluateJavaScript("window.namespaceReady === true") { value, _ in
+        web.evaluateJavaScript("window.codeBreakReady === true") { value, _ in
             if (value as? Bool) == true { self.runSelfTest() }
             else if tries < 150 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self.waitForPage(tries + 1) } }
             else { self.finish("selftest: FAIL page did not start", 1) }
@@ -118,26 +118,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
     }
 
     func runSelfTest() {
-        web.callAsyncJavaScript("return await window.namespaceSelfTest()", arguments: [:], in: nil, in: .page) { result in
+        web.callAsyncJavaScript("return await window.codeBreakSelfTest()", arguments: [:], in: nil, in: .page) { result in
             guard case .success(let value) = result, let text = value as? String,
                   let json = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else {
                 return self.finish("selftest: FAIL \(result)", 1)
             }
             let line = (json["ok"] as? Bool) == true ? "selftest: OK \(text)" : "selftest: FAIL \(text)"
             let code: Int32 = (json["ok"] as? Bool) == true ? 0 : 1
-            guard let folder = self.env["NAMESPACE_SHOTS"] else { return self.finish(line, code) }
+            guard let folder = self.env["CODEBREAK_SHOTS"] else { return self.finish(line, code) }
             self.shoot("\(folder)/mac-home.png") {
-                self.web.evaluateJavaScript("document.querySelector('[data-act=start]').click()", completionHandler: nil)
-                self.waitForBoard(0) { self.shoot("\(folder)/mac-board.png") { self.finish(line, code) } }
+                self.web.evaluateJavaScript("document.querySelector('[data-act=open][data-v=hangman]').click(); document.querySelector('[data-act=start]').click()", completionHandler: nil)
+                self.waitForGame(0) { self.shoot("\(folder)/mac-hangman.png") { self.finish(line, code) } }
             }
         }
     }
 
-    func waitForBoard(_ tries: Int, then next: @escaping () -> Void) {
-        web.evaluateJavaScript("document.body.dataset.screen === 'board'") { value, _ in
+    func waitForGame(_ tries: Int, then next: @escaping () -> Void) {
+        web.evaluateJavaScript("document.body.dataset.screen === 'hang'") { value, _ in
             if (value as? Bool) == true { next() }
-            else if tries < 200 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self.waitForBoard(tries + 1, then: next) } }
-            else { self.finish("selftest: FAIL the board did not open", 1) }
+            else if tries < 200 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self.waitForGame(tries + 1, then: next) } }
+            else { self.finish("selftest: FAIL the game did not open", 1) }
         }
     }
 
@@ -178,14 +178,14 @@ func addMenu(_ title: String, _ build: (NSMenu) -> Void) {
     item.submenu = menu
     mainMenu.addItem(item)
 }
-addMenu("Namespace") { m in
-    m.addItem(withTitle: "About Namespace", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+addMenu("Code Break") { m in
+    m.addItem(withTitle: "About Code Break", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
     m.addItem(.separator())
-    m.addItem(withTitle: "Hide Namespace", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-    m.addItem(withTitle: "Quit Namespace", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    m.addItem(withTitle: "Hide Code Break", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+    m.addItem(withTitle: "Quit Code Break", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 }
 addMenu("Game") { m in
-    m.addItem(withTitle: "New Game", action: #selector(AppDelegate.newGame(_:)), keyEquivalent: "n").target = delegate
+    m.addItem(withTitle: "All Games", action: #selector(AppDelegate.allGames(_:)), keyEquivalent: "n").target = delegate
     m.addItem(withTitle: "Pause / Resume", action: #selector(AppDelegate.pauseGame(_:)), keyEquivalent: "p").target = delegate
     m.addItem(.separator())
     m.addItem(withTitle: "Switch Language (English / עברית)", action: #selector(AppDelegate.switchLanguage(_:)), keyEquivalent: "l").target = delegate

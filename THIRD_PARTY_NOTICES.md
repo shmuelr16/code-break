@@ -1,6 +1,6 @@
 # Third-party notices
 
-Namespace includes the following work. The full license texts are in [`web/licenses`](web/licenses) and ship inside the apps.
+Code Break includes the following work. The full license texts are in [`web/licenses`](web/licenses) and ship inside the apps.
 
 | Work | Used for | License |
 |---|---|---|

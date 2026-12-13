@@ -1,5 +1,5 @@
-// Draws the logo (SVG below) and writes web/icons/*, docs/logo.svg, mac/AppIcon.icns and windows/Namespace/app.ico.
-// The mark is a keycap that reads "N::": the namespace operator, with one dot for each of name, place, animal, thing.
+// Draws the logo (SVG below) and writes web/icons/*, docs/logo.svg, mac/AppIcon.icns and windows/CodeBreak/app.ico.
+// The mark is a keycap that reads "{ || }": a code block with a pause sign in it, so a code break.
 // Usage: npm run icons   (needs Google Chrome and, for the .icns, macOS iconutil)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,9 +24,8 @@ export function logoSvg(inset = 0, radius = 220) {
     <rect x="132" y="132" width="760" height="742" rx="150" fill="#170B26"/>
     <rect x="132" y="132" width="760" height="700" rx="150" fill="#E2BE92"/>
     <rect x="182" y="150" width="660" height="576" rx="116" fill="url(#face)"/>
-    <path fill="#170B26" d="M256 600V276h92l108 170V276h88v324h-90L344 428v172z"/>
-    <circle cx="634" cy="352" r="46" fill="#FF3567"/><circle cx="752" cy="352" r="46" fill="#FFA51F"/>
-    <circle cx="634" cy="528" r="46" fill="#14B88F"/><circle cx="752" cy="528" r="46" fill="#7A4DFF"/>
+    <path d="M404 284q-66 0-66 62v40q0 52-54 52q54 0 54 52v40q0 62 66 62M620 284q66 0 66 62v40q0 52 54 52q-54 0-54 52v40q0 62-66 62" fill="none" stroke="#170B26" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="434" y="344" width="56" height="188" rx="28" fill="#FF3567"/><rect x="534" y="344" width="56" height="188" rx="28" fill="#7A4DFF"/>
   </g>
 </svg>`;
 }
@@ -46,7 +45,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await png(logoSvg(0, 0), 180, path.join(web, 'apple-touch-icon.png'));   // phones round the corners themselves
   await png(logoSvg(), 512, path.join(ROOT, 'docs', 'logo.png'));
 
-  const set = fs.mkdtempSync(path.join(os.tmpdir(), 'namespace-icon-')) + '/AppIcon.iconset';
+  const set = fs.mkdtempSync(path.join(os.tmpdir(), 'code-break-icon-')) + '/AppIcon.iconset';
   fs.mkdirSync(set);
   for (const [size, name] of [[16, '16x16'], [32, '16x16@2x'], [32, '32x32'], [64, '32x32@2x'], [128, '128x128'], [256, '128x128@2x'],
     [256, '256x256'], [512, '256x256@2x'], [512, '512x512'], [1024, '512x512@2x']]) await png(logoSvg(100, 185), size, path.join(set, `icon_${name}.png`));
@@ -68,8 +67,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     head.writeUInt32LE(images[i].length, o + 8); head.writeUInt32LE(offset, o + 12);
     offset += images[i].length;
   });
-  fs.writeFileSync(path.join(ROOT, 'windows', 'Namespace', 'app.ico'), Buffer.concat([head, ...images]));
+  fs.writeFileSync(path.join(ROOT, 'windows', 'CodeBreak', 'app.ico'), Buffer.concat([head, ...images]));
   await browser.close();
   try { execFileSync('iconutil', ['-c', 'icns', set, '-o', path.join(ROOT, 'mac', 'AppIcon.icns')]); } catch { console.log('iconutil not available, skipped the .icns'); }
-  console.log('wrote web/icons, docs/logo.*, mac/AppIcon.icns, windows/Namespace/app.ico');
+  console.log('wrote web/icons, docs/logo.*, mac/AppIcon.icns, windows/CodeBreak/app.ico');
 }
