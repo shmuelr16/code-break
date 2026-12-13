@@ -10,9 +10,11 @@
   .mark img { width: 104px; height: 104px; filter: drop-shadow(0 8px 14px rgba(90, 10, 30, .35)); }
   .mark p { font-size: 31px; font-weight: 800; line-height: 1.16; }
   .mark p span { font-weight: 500; }
-  .he { position: absolute; right: 64px; top: 56px; display: flex; gap: 6px; font-size: 44px; }
+  .hebrew { position: absolute; right: 64px; top: 30px; text-align: center; }
+  .he { display: flex; gap: 6px; font-size: 45px; }
+  .hebrew p { font-size: 56px; font-weight: 900; line-height: 1; margin-top: 12px; }
   .he i { width: 14px; }
-  .name { position: absolute; left: 64px; right: 64px; top: 180px; display: flex; justify-content: space-between; font-size: 82px; }
+  .name { position: absolute; left: 64px; right: 64px; top: 190px; display: flex; justify-content: space-between; font-size: 80px; }
   .cards { position: absolute; left: 40px; right: 40px; top: 356px; display: flex; gap: 18px; max-height: none; transform: rotate(-2deg); }
   .card { flex: 1 1 0; min-width: 0; min-height: 0; height: 186px; padding: 16px; animation: none; box-shadow: 0 16px 30px rgba(90, 10, 30, .38); }
   .card:nth-child(even) { margin-top: 22px; }
@@ -24,7 +26,7 @@
 </style>
 <body data-screen="home">
   <div class="mark"><img src="logo.svg" alt=""><p>Name, place, animal, thing.<br><span>Rebuilt for programmers.</span></p></div>
-  <div class="he" dir="rtl"></div>
+  <div class="hebrew" dir="rtl" lang="he"><div class="he"></div><p>למתכנתים</p></div>
   <div class="name"></div>
   <div class="cards"></div>
   <div class="foot"><span>Free and open source</span><span>English + עברית</span><span>Works offline</span><span>macOS + Windows</span></div>
